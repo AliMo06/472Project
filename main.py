@@ -57,8 +57,73 @@ def StockVolatility(prices):
 
     return sigma
 
-def MakePlots():
-    print("fix")
+
+def MakePlots(SO, K, R, sigma, T, VO):
+
+    # Different numbers of Monte Carlo samples
+    simulation_counts = np.array([100, 300, 1000, 3000, 10000, 30000, 100000])
+
+    # Number of independent Monte Carlo runs per sample size
+    replications = 30
+
+    rmse_values = []
+
+    # Repeat Monte Carlo simulations for every N
+    for N in simulation_counts:
+
+        squared_errors = []
+
+        for i in range(replications):
+
+            MC, SE, lower, upper = MonteCarlo(SO, K, R, sigma, T, N)
+
+            # Difference between Monte Carlo and Black-Scholes
+            error = MC - VO
+
+            squared_errors.append(error**2)
+
+        # Calculate RMSE for this sample size
+        rmse = np.sqrt(np.mean(squared_errors))
+        rmse_values.append(rmse)
+
+    # Estimate convergence rate using log-log regression
+    slope, intercept = np.polyfit(
+        np.log(simulation_counts),
+        np.log(rmse_values),
+        1
+    )
+
+    # Reference line with theoretical O(N^-1/2) convergence
+    reference_line = rmse_values[0] * np.sqrt(
+        simulation_counts[0] / simulation_counts
+    )
+
+    # Plot
+    plt.figure(figsize=(9, 6))
+
+    plt.loglog(
+        simulation_counts,
+        rmse_values,
+        marker='o',
+        label='Monte Carlo RMSE'
+    )
+
+    plt.loglog(
+        simulation_counts,
+        reference_line,
+        linestyle='--',
+        label='Theoretical O(N^-1/2)'
+    )
+
+    plt.xlabel("Number of Simulations (N)")
+    plt.ylabel("Root Mean Squared Error (RMSE)")
+    plt.title("Monte Carlo Convergence")
+    plt.grid(True, which="both")
+    plt.legend()
+
+    plt.show()
+
+    print(f"Estimated convergence rate: O(N^{slope:.3f})")
 
 if __name__ == "__main__":
     data = pd.read_csv("datasets/Mercedes_Stock.csv")
@@ -95,3 +160,15 @@ if __name__ == "__main__":
 
     # Monte Carlo
     MC, SE, lower, upper = MonteCarlo(SO, K, R, sigma, T, N)
+
+    # Display results
+    print("\n--- Option Pricing Results ---")
+    print(f"Historical Volatility: {sigma:.4f}")
+    print(f"Black-Scholes Price: ${VO:.4f}")
+    print(f"Monte Carlo Price: ${MC:.4f}")
+    print(f"Standard Error: {SE:.4f}")
+    print(f"95% Confidence Interval: (${lower:.4f}, ${upper:.4f})")
+    print(f"Absolute Difference: ${abs(VO - MC):.4f}")
+
+    # Generate Monte Carlo convergence plot
+    MakePlots(SO, K, R, sigma, T, VO)
