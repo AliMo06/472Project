@@ -5,29 +5,29 @@ from scipy.stats import norm
 import pandas as pd
 
 def BlackScholes(SO, K, R, sigma, T):
-    # Calculate d1
+    #Calculate d1
     d1 = (np.log(SO/K) + (R + 0.5*sigma**2)*T) / (sigma*np.sqrt(T))
 
-    # Calculate d2
+    #Calculate d2
     d2 = d1 - sigma*np.sqrt(T)
 
-    # Calculate call option price
+    #Calculate call option price
     C = SO*norm.cdf(d1) - K*np.exp(-R*T)*norm.cdf(d2)
 
     return C
 
 def S_TClosedForm(SO, R, sigma, T, Z):
-    # Let the close form be expressed as ST = S_0 * e^(A + B)
-    # (r - 1/2(sigma^2)) * T = A
+    #Let the close form be expressed as ST = S_0 * e^(A + B)
+    #(r - 1/2(sigma^2)) * T = A
     A = (R - ((1/2)*(sigma**2))) * T
 
-    # sigma * sqrt(T) * Z = B
+    #sigma * sqrt(T) * Z = B
     B = sigma * math.sqrt(T) * Z
 
-    # e ^ (A+B)
+    #e ^ (A+B)
     eAB = np.exp((A + B))
 
-    # S_0 * e^(a+b)
+    #S_0 * e^(a+b)
     return ((SO * eAB))
 
 def MonteCarlo(SO, K, R, sigma, T, N):
@@ -60,15 +60,15 @@ def StockVolatility(prices):
 
 def MakePlots(SO, K, R, sigma, T, VO):
 
-    # Different numbers of Monte Carlo samples
-    simulation_counts = np.array([100, 300, 1000, 3000, 10000, 30000, 100000])
+    #Different numbers of Monte Carlo samples
+    simulation_counts = np.array([100, 300, 1000, 3000, 10000, 30000, 100000, 1000000, 10000000])
 
-    # Number of independent Monte Carlo runs per sample size
+    #Number of independent Monte Carlo runs per sample size
     replications = 30
 
     rmse_values = []
 
-    # Repeat Monte Carlo simulations for every N
+    #Repeat Monte Carlo simulations for every N
     for N in simulation_counts:
 
         squared_errors = []
@@ -77,28 +77,28 @@ def MakePlots(SO, K, R, sigma, T, VO):
 
             MC, SE, lower, upper = MonteCarlo(SO, K, R, sigma, T, N)
 
-            # Difference between Monte Carlo and Black-Scholes
+            #Difference between Monte Carlo and Black-Scholes
             error = MC - VO
 
             squared_errors.append(error**2)
 
-        # Calculate RMSE for this sample size
+        #Calculate RMSE for this sample size
         rmse = np.sqrt(np.mean(squared_errors))
         rmse_values.append(rmse)
 
-    # Estimate convergence rate using log-log regression
+    #Estimate convergence rate using log-log regression
     slope, intercept = np.polyfit(
         np.log(simulation_counts),
         np.log(rmse_values),
         1
     )
 
-    # Reference line with theoretical O(N^-1/2) convergence
+    #Reference line with theoretical O(N^-1/2) convergence
     reference_line = rmse_values[0] * np.sqrt(
         simulation_counts[0] / simulation_counts
     )
 
-    # Plot
+    #Plot
     plt.figure(figsize=(9, 6))
 
     plt.loglog(
@@ -128,9 +128,8 @@ def MakePlots(SO, K, R, sigma, T, VO):
 if __name__ == "__main__":
     data = pd.read_csv("datasets/Mercedes_Stock.csv")
 
-    option  = input("Enter the pricing you would like to calculate with \n1. Open \n2. Close \n3.Adjusted Close \n4. High \n5. Low").lower() #User input for option type
+    option  = input("Enter the pricing you would like to calculate with \n1. Open \n2. Close \n3.Adjusted Close \n4. High \n5. Low\n").lower() #User input for option type
     
-    #Based on Option
     if option == "1":
         prices = data["Open"].to_numpy()
     elif option == "2":
@@ -145,12 +144,12 @@ if __name__ == "__main__":
         raise ValueError("Invalid selection")
 
 
-    SO = 100
-    K = 105
-    R = 0.05
-    sigma = 0.20
-    T = 1
-    N = 100000
+    SO = prices[-1] # use most recent price
+    K = SO + 5 # strike price is stock price + 5 euro
+    R = 0.05 #arbitrary risk free rate
+    sigma = 0 #calculated using stock volatility
+    T = 1 #one year strike 
+    N = 100000 #number of monte carlo simulations
 
     #Calculate Volatility
     sigma = StockVolatility(prices)
@@ -158,11 +157,11 @@ if __name__ == "__main__":
     #Black-Scholes
     VO = BlackScholes(SO, K, R, sigma, T)
 
-    # Monte Carlo
+    #Monte Carlo
     MC, SE, lower, upper = MonteCarlo(SO, K, R, sigma, T, N)
 
-    # Display results
-    print("\n--- Option Pricing Results ---")
+    #Display results
+    print("\n--------    Results    --------")
     print(f"Historical Volatility: {sigma:.4f}")
     print(f"Black-Scholes Price: ${VO:.4f}")
     print(f"Monte Carlo Price: ${MC:.4f}")
@@ -170,5 +169,5 @@ if __name__ == "__main__":
     print(f"95% Confidence Interval: (${lower:.4f}, ${upper:.4f})")
     print(f"Absolute Difference: ${abs(VO - MC):.4f}")
 
-    # Generate Monte Carlo convergence plot
+    #Generate Monte Carlo convergence plot
     MakePlots(SO, K, R, sigma, T, VO)
