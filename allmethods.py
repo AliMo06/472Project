@@ -1,4 +1,3 @@
-
 import math
 import numpy as np
 import matplotlib.pyplot as plt
@@ -277,16 +276,10 @@ def MakeQuadraturePlot(SO, K, R, sigma, T, VO):
     # Estimate convergence rates
     def EstimateSlope(errors, name):
 
-        valid = errors > 1e-14
+        valid = errors > 1e-16 #machine epsilon
 
         if np.sum(valid) >= 2:
-
-            slope, intercept = np.polyfit(
-                np.log(interval_counts[valid]),
-                np.log(errors[valid]),
-                1
-            )
-
+            slope, intercept = np.polyfit(np.log(interval_counts[valid]), np.log(errors[valid]), 1)
             print(f"{name} convergence: O(N^{slope:.3f})")
 
         else:
@@ -298,18 +291,10 @@ def MakeQuadraturePlot(SO, K, R, sigma, T, VO):
     EstimateSlope(simpson_errors, "Simpson")
     EstimateSlope(gaussian_errors, "Two-point Gaussian")
 
-    # Theoretical reference lines
-    trapezoid_reference = trapezoid_errors[0] * (
-        interval_counts[0]/interval_counts
-    )**2
-
-    simpson_reference = simpson_errors[0] * (
-        interval_counts[0]/interval_counts
-    )**4
-
-    gaussian_reference = gaussian_errors[0] * (
-        interval_counts[0]/interval_counts
-    )**4
+    #Theoretical reference lines
+    trapezoid_reference = trapezoid_errors[0] * (interval_counts[0]/interval_counts)**2
+    simpson_reference = simpson_errors[0] * (interval_counts[0]/interval_counts)**4
+    gaussian_reference = gaussian_errors[0] * (interval_counts[0]/interval_counts)**4
 
     floor = 1e-16
 
