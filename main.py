@@ -146,9 +146,10 @@ if __name__ == "__main__":
 
     prices = data["Close"].to_numpy() #use the close data, it is traditional for these types of sims
 
+    print(len(prices))
 
     SO = prices[-1] # use most recent price
-    K = SO + 5 # strike price is stock price + 5 euro
+    K = SO + 2 # strike price is stock price + 2 euro
     R = 0.05 #arbitrary risk free rate
     sigma = 0 #calculated using stock volatility
     T = 1 #one year strike 

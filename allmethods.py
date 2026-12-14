@@ -374,7 +374,7 @@ if __name__ == "__main__":
     prices = data["Close"].to_numpy() #use the close data, it is traditional for these types of sims
 
     SO = prices[-1]
-    K = SO + 5
+    K = SO + 2
     R = 0.05
     T = 1.0
 
