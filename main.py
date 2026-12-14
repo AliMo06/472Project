@@ -128,20 +128,23 @@ def MakePlots(SO, K, R, sigma, T, VO):
 if __name__ == "__main__":
     data = pd.read_csv("datasets/Mercedes_Stock.csv")
 
-    option  = input("Enter the pricing you would like to calculate with \n1. Open \n2. Close \n3.Adjusted Close \n4. High \n5. Low\n").lower() #User input for option type
-    
-    if option == "1":
-        prices = data["Open"].to_numpy()
-    elif option == "2":
-        prices = data["Close"].to_numpy()
-    elif option == "3":
-        prices = data["Adj Close"].to_numpy()
-    elif option == "4":
-        prices = data["High"].to_numpy()
-    elif option == "5":
-        prices = data["Low"].to_numpy()
-    else:
-        raise ValueError("Invalid selection")
+
+   # Options to use other things, though it's traditional to use close data in these situations.
+   # option  = input("Enter the pricing you would like to calculate with \n1. Open \n2. Close \n3.Adjusted Close \n4. High \n5. Low\n").lower() #User input for option type
+   # if option == "1":
+   #     prices = data["Open"].to_numpy()
+   # elif option == "2":
+   #     prices = data["Close"].to_numpy()
+   # elif option == "3":
+   #     prices = data["Adj Close"].to_numpy()
+   # elif option == "4":
+   #     prices = data["High"].to_numpy()
+   # elif option == "5":
+   #     prices = data["Low"].to_numpy()
+   # else:
+   #     raise ValueError("Invalid selection")
+
+    prices = data["Close"].to_numpy() #use the close data, it is traditional for these types of sims
 
 
     SO = prices[-1] # use most recent price
@@ -149,7 +152,7 @@ if __name__ == "__main__":
     R = 0.05 #arbitrary risk free rate
     sigma = 0 #calculated using stock volatility
     T = 1 #one year strike 
-    N = 100000 #number of monte carlo simulations
+    N = 10000000 #number of monte carlo simulations (for the print)
 
     #Calculate Volatility
     sigma = StockVolatility(prices)
